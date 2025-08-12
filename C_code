@@ -1,0 +1,128 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 100
+
+struct Student {
+    char name[50];
+    int roll;
+    float marks;
+};
+
+struct Student students[MAX];
+int studentCount = 0;
+
+void addStudent();
+void displayStudents();
+void updateStudent();
+void deleteStudent();
+
+int main() {
+    int choice;
+    while (1) {
+        printf("\n===== Student Management Menu =====\n");
+        printf("1. Add Student\n");
+        printf("2. Display Students\n");
+        printf("3. Update Student\n");
+        printf("4. Delete Student\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
+            case 2:
+                displayStudents();
+                break;
+            case 3:
+                updateStudent();
+                break;
+            case 4:
+                deleteStudent();
+                break;
+            case 5:
+                printf("Exiting... Goodbye!\n");
+                return 0;
+            default:
+                printf("⚠ Invalid choice! Please try again.\n");
+        }
+    }
+    return 0;
+}
+
+void addStudent() {
+    if (studentCount >= MAX) {
+        printf("⚠ Cannot add more students! Limit reached.\n");
+        return;
+    }
+    struct Student s;
+    printf("Enter Name: ");
+    getchar();
+    fgets(s.name, sizeof(s.name), stdin);
+    s.name[strcspn(s.name, "\n")] = 0;
+    printf("Enter Roll Number: ");
+    scanf("%d", &s.roll);
+    printf("Enter Marks: ");
+    scanf("%f", &s.marks);
+    students[studentCount++] = s;
+    printf("Student added successfully!\n");
+}
+
+void displayStudents() {
+    if (studentCount == 0) {
+        printf(" No student records found.\n");
+        return;
+    }
+    printf("\nStudent Details:\n");
+    for (int i = 0; i < studentCount; i++) {
+        printf("Name: %s | Roll: %d | Marks: %.2f\n",
+               students[i].name, students[i].roll, students[i].marks);
+    }
+}
+
+void updateStudent() {
+    int roll, found = 0;
+    printf("Enter Roll Number of student to update: ");
+    scanf("%d", &roll);
+    for (int i = 0; i < studentCount; i++) {
+        if (students[i].roll == roll) {
+            found = 1;
+            printf("Enter new Name (leave blank to keep old): ");
+            getchar();
+            char newName[50];
+            fgets(newName, sizeof(newName), stdin);
+            newName[strcspn(newName, "\n")] = 0;
+            if (strlen(newName) > 0)
+                strcpy(students[i].name, newName);
+            printf("Enter new Marks (-1 to keep old): ");
+            float newMarks;
+            scanf("%f", &newMarks);
+            if (newMarks >= 0)
+                students[i].marks = newMarks;
+            printf(" Student updated successfully!\n");
+            break;
+        }
+    }
+    if (!found)
+        printf(" Student not found.\n");
+}
+
+void deleteStudent() {
+    int roll, found = 0;
+    printf("Enter Roll Number of student to delete: ");
+    scanf("%d", &roll);
+    for (int i = 0; i < studentCount; i++) {
+        if (students[i].roll == roll) {
+            found = 1;
+            for (int j = i; j < studentCount - 1; j++) {
+                students[j] = students[j + 1];
+            }
+            studentCount--;
+            printf(" Student deleted successfully!\n");
+            break;
+        }
+    }
+    if (!found)
+        printf(" Student not found.\n");
+}
